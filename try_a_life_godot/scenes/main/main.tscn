@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://cr67b8u685h2e"]
+
+[ext_resource type="Script" uid="uid://cs3507aim7ntd" path="res://scenes/main/main.gd" id="1_hyk8p"]
+[ext_resource type="AudioStream" uid="uid://bjsx58ag86u7p" path="res://assets/audio/萧之然（张皓） - Call Of Silence(Feat_violin) (翻奏_ SvoTian-X).ogg" id="2_k2fmo"]
+[ext_resource type="AudioStream" uid="uid://dnino8hu7f8t7" path="res://assets/audio/Jackie Evancho _ T Bone Burnett _ Taylor Swift _ John Paul White _ Joy Williams - Safe and Sound.ogg" id="3_l3cfh"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_hyk8p")
+bgm_menu = ExtResource("2_k2fmo")
+bgm_epic = ExtResource("3_l3cfh")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+anchor_mode = 0
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 10
