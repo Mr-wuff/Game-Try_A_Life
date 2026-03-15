@@ -1,6 +1,6 @@
 extends Node
 # ==========================================
-# AudioManager.gd - 工业级双引擎音频系统
+# AudioManager.gd v4.1 — BGM 循环修复版
 # ==========================================
 
 var bgm_player_1: AudioStreamPlayer
@@ -14,7 +14,6 @@ var type_player: AudioStreamPlayer
 var current_bgm_stream: AudioStream
 
 func _ready():
-	# 动态创建播放器节点
 	bgm_player_1 = AudioStreamPlayer.new(); add_child(bgm_player_1)
 	bgm_player_2 = AudioStreamPlayer.new(); add_child(bgm_player_2)
 	sfx_player = AudioStreamPlayer.new(); add_child(sfx_player)
@@ -29,15 +28,22 @@ func _ready():
 	bgm_player_2.volume_db = -80.0
 	active_bgm_player = bgm_player_1
 	inactive_bgm_player = bgm_player_2
-
-	# 监听 EventBus 信号
+	
+	# 【修复】监听 finished 信号实现 BGM 循环
+	bgm_player_1.finished.connect(_on_bgm_finished.bind(bgm_player_1))
+	bgm_player_2.finished.connect(_on_bgm_finished.bind(bgm_player_2))
+	
 	EventBus.play_bgm.connect(crossfade_bgm)
+
+func _on_bgm_finished(player: AudioStreamPlayer):
+	"""BGM 播完后，如果仍是活跃播放器则重新播放（循环）"""
+	if player == active_bgm_player and player.stream:
+		player.play()
 
 func crossfade_bgm(stream: AudioStream, duration: float = 2.0):
 	if not stream or current_bgm_stream == stream: return
 	current_bgm_stream = stream
 	
-	# 交换活跃状态
 	var old_player = active_bgm_player
 	active_bgm_player = inactive_bgm_player
 	inactive_bgm_player = old_player
@@ -55,10 +61,7 @@ func crossfade_bgm(stream: AudioStream, duration: float = 2.0):
 func play_sfx(stream: AudioStream, pitch_rand: float = 0.0):
 	if stream:
 		sfx_player.stream = stream
-		if pitch_rand > 0:
-			sfx_player.pitch_scale = randf_range(1.0 - pitch_rand, 1.0 + pitch_rand)
-		else:
-			sfx_player.pitch_scale = 1.0
+		sfx_player.pitch_scale = randf_range(1.0 - pitch_rand, 1.0 + pitch_rand) if pitch_rand > 0 else 1.0
 		sfx_player.play()
 
 func play_type_sound(stream: AudioStream):

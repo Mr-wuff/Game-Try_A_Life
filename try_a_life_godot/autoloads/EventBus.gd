@@ -1,7 +1,6 @@
 extends Node
 # ==========================================
-# EventBus.gd - 全局事件总线
-# 所有的跨模块通信都必须经过这里！
+# EventBus.gd v4.1 — 全局事件总线
 # ==========================================
 
 # --- 游戏生命周期 ---
@@ -22,7 +21,7 @@ signal spawn_floating_text(msg: String, is_positive: bool)
 
 # --- 属性与状态通知 ---
 signal stat_changed(stat_name: String, change_val: int)
-signal health_warning() # 生命值低下时触发屏幕泛红等特效
+signal health_warning()
 
 # --- 音频调度信号 ---
 signal play_sfx(sfx_name: String)
