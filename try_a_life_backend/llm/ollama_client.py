@@ -23,7 +23,7 @@ class OllamaBackend(LLMBackend):
             "model": self.model_name,
             "prompt": prompt,
             "system": system_prompt,
-            "format": "json", # 强制 Ollama 输出 JSON 结构
+            "format": "json",
             "stream": False,
             "options": {
                 "temperature": 0.6,
@@ -41,9 +41,9 @@ class OllamaBackend(LLMBackend):
                     headers={"Content-Type": "application/json"},
                     method="POST"
                 )
-                with urllib.request.urlopen(req, timeout=300) as resp:
+                # 【稳定性修复】JSON 生成超时从 300 改为 180，避免无限等待
+                with urllib.request.urlopen(req, timeout=180) as resp:
                     result_text = json.loads(resp.read().decode("utf-8")).get("response", "")
-                    # 调用父类的超强清洗器
                     return self._clean_and_parse_json(result_text)
                     
             except Exception as e:
@@ -72,7 +72,8 @@ class OllamaBackend(LLMBackend):
                 headers={"Content-Type": "application/json"},
                 method="POST"
             )
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            # 【稳定性修复】文本生成超时从 60 改为 120，防止叙事推理因超时返回空
+            with urllib.request.urlopen(req, timeout=120) as resp:
                 return json.loads(resp.read().decode("utf-8")).get("response", "").strip()
         except Exception as e:
             logger.error(f"Ollama 文本推演失败: {e}")
